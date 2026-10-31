@@ -74,7 +74,7 @@ export default async function Landing() {
                 Not &ldquo;women 25-34&rdquo;. Specific people: a skeptic in Pune who swipes in a second, a student in Indore who only stops for trends, a parent in Hyderabad who needs to see the product early.
               </p>
               <p className="mt-4 text-[17px] leading-relaxed text-muted">
-                They switch between Hindi and English mid-sentence, scroll Reels on 4G, and pay on COD. Every test gets its own panel, built from the audience you describe.
+                They switch between Hindi and English mid-sentence, scroll Reels on 4G, and pay on COD. Each audience gets its own saved panel, so every test for it is judged by the same people.
               </p>
             </Reveal>
           </div>
@@ -90,7 +90,7 @@ export default async function Landing() {
               <p className="mt-6 text-[17px] leading-relaxed text-fg/80">
                 Anyone can ask an AI what it thinks of an ad. Preflight checks itself. After your ads run, add the real numbers and every test prints a reality check: did it call the winner, and how close was the order?
               </p>
-              <p className="mt-4 text-[17px] leading-relaxed text-muted">Those results feed back in, so each campaign makes the next prediction sharper for your category and your audience.</p>
+              <p className="mt-4 text-[17px] leading-relaxed text-muted">Every number comes with a range, and two ads are only ranked apart when their ranges don&apos;t overlap. Next, real results will feed back in to tune predictions for your category.</p>
               <Link href={cta.href} className="mt-8 inline-flex items-center gap-2 rounded-lg border border-fg/80 px-4 py-2.5 text-sm font-medium transition hover:bg-fg hover:text-bg">
                 Run your first reality check <ArrowRight className="size-4" />
               </Link>
