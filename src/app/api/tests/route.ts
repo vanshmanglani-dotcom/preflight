@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, count, eq, gt } from "drizzle-orm";
+import { TESTS_PER_HOUR } from "@/lib/method";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { saveUpload } from "@/lib/storage";
@@ -35,6 +36,12 @@ type NewCreative = { label: string; mediaType: "video" | "image"; mimeType: stri
 export async function POST(req: Request) {
   const viewer = await getViewer();
   if (!viewer) return NextResponse.json({ error: "Please log in again" }, { status: 401 });
+  const [{ n }] = await db.select({ n: count() }).from(schema.tests)
+    .innerJoin(schema.brands, eq(schema.brands.id, schema.tests.brandId))
+    .where(and(eq(schema.brands.workspaceId, viewer.workspace.id), gt(schema.tests.createdAt, new Date(Date.now() - 3600_000))));
+  if (n >= TESTS_PER_HOUR) {
+    return NextResponse.json({ error: `You've started ${TESTS_PER_HOUR} tests in the last hour. Try again shortly.` }, { status: 429 });
+  }
   let fields: unknown;
   let incoming: NewCreative[];
 
