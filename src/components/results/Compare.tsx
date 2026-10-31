@@ -16,12 +16,14 @@ export function Compare({ items }: { items: ResultItem[] }) {
 
   const rows: { k: string; a: number; b: number; f: (x: number) => string }[] = [
     { k: "Score", a: A.score ?? 0, b: B.score ?? 0, f: (x) => String(Math.round(x)) },
+    { k: "Viewer score", a: A.viewerScore ?? 0, b: B.viewerScore ?? 0, f: (x) => String(Math.round(x)) },
+    { k: "Rubric score", a: A.rubricScore ?? 0, b: B.rubricScore ?? 0, f: (x) => String(Math.round(x)) },
     { k: "Hook (3s)", a: A.hookScore ?? 0, b: B.hookScore ?? 0, f: (x) => `${x}%` },
     { k: "Stop rate", a: sa.stopRate, b: sb.stopRate, f: pct },
     ...(A.mediaType === "video" || B.mediaType === "video" ? [{ k: "Avg watch", a: sa.avgWatch, b: sb.avgWatch, f: secs }] : []),
     { k: "Click intent", a: sa.click, b: sb.click, f: pct },
     { k: "Purchase intent", a: sa.buy, b: sb.buy, f: pct },
-    { k: "Confidence", a: A.confidence ?? 0, b: B.confidence ?? 0, f: pct },
+    { k: "Stability", a: A.confidence ?? 0, b: B.confidence ?? 0, f: pct },
   ];
 
   return (

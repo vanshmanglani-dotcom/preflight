@@ -6,7 +6,8 @@ import { Pill, ScoreRing } from "@/components/ui";
 import type { Persona } from "@/db/schema";
 import { AttentionChart } from "./AttentionChart";
 import { Media } from "./Media";
-import { pct, secs, stats, verdict, type ResultItem } from "./types";
+import { RubricBreakdown } from "./RubricBreakdown";
+import { pct, rangeText, secs, stats, verdict, type ResultItem } from "./types";
 
 export function CreativeDrawer({ item, total, personas, onClose }: { item: ResultItem; total: number; personas: Persona[]; onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -54,11 +55,12 @@ export function CreativeDrawer({ item, total, personas, onClose }: { item: Resul
 
             <div className="min-w-0 space-y-6">
               <div className="flex flex-wrap items-center gap-6 rounded-2xl border border-line bg-surface p-5">
-                <ScoreRing value={item.score ?? 0} size={76} stroke={6} />
+                <div className="text-center"><ScoreRing value={item.score ?? 0} size={76} stroke={6} />{rangeText(item) && <p className="mt-1 text-[11px] text-faint">range {rangeText(item)}</p>}</div>
                 <Metric k="Hook (3s)" v={item.hookScore != null ? `${item.hookScore}%` : "–"} />
                 <Metric k={item.mediaType === "video" ? "Avg watch" : "Stop rate"} v={item.mediaType === "video" ? secs(s.avgWatch) : pct(s.stopRate)} />
                 <Metric k="Click intent" v={pct(s.click)} />
-                <Metric k="Confidence" v={item.confidence != null ? pct(item.confidence) : "–"} />
+                <Metric k="Viewers" v={item.viewerScore != null ? `${Math.round(item.viewerScore)}/100` : "–"} />
+                <Metric k="Rubric" v={item.rubricScore != null ? `${Math.round(item.rubricScore)}/100` : "–"} />
               </div>
 
               {b && <p className="text-[15px] leading-relaxed text-muted"><span className="text-fg">{b.summary}</span> {b.hook && <>The hook: {b.hook}</>}</p>}
@@ -73,6 +75,8 @@ export function CreativeDrawer({ item, total, personas, onClose }: { item: Resul
                     markers={issues.filter((i) => i.atSec != null).map((i) => ({ atSec: i.atSec!, text: i.text }))} onSeek={seek} />
                 </section>
               )}
+
+              <RubricBreakdown rows={item.rubric} score={item.rubricScore} />
 
               <section className="grid gap-4 md:grid-cols-2">
                 <div className="rounded-2xl border border-line bg-surface p-5">

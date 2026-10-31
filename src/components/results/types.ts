@@ -1,4 +1,4 @@
-import type { CreativeBreakdown, Persona, PersonaResult } from "@/db/schema";
+import type { CreativeBreakdown, Persona, PersonaResult, Rates, RubricRow } from "@/db/schema";
 
 export type Reason = { type: "strength" | "issue"; text: string; atSec?: number; fix?: string };
 
@@ -9,6 +9,13 @@ export type ResultItem = {
   mediaType: "video" | "image";
   rank: number | null;
   score: number | null;
+  scoreLo: number | null;
+  scoreHi: number | null;
+  tieGroup: number | null;
+  viewerScore: number | null;
+  rubricScore: number | null;
+  rates: Rates | null;
+  rubric: RubricRow[];
   confidence: number | null;
   hookScore: number | null;
   curve: { t: number; retention: number }[];
@@ -29,6 +36,8 @@ export type ResultTest = {
   audienceLabel: string;
   audienceDescription: string | null;
   personas: Persona[];
+  methodVersion: string | null;
+  progress: { total: number; done: number; failed: number };
 };
 
 export const GOAL_LABEL = { thumbstop: "Stop the scroll", clicks: "Clicks", purchases: "Purchases" } as const;
@@ -56,3 +65,11 @@ export function verdict(rank: number | null, total: number): { label: string; to
 
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
 export const secs = (x: number) => `${x < 10 ? x.toFixed(1) : Math.round(x)}s`;
+
+/** Other creatives this one can't honestly be separated from (overlapping ranges). */
+export function tiedWith(it: ResultItem, all: ResultItem[]) {
+  if (it.tieGroup == null) return [];
+  return all.filter((o) => o.id !== it.id && o.score != null && o.tieGroup === it.tieGroup);
+}
+export const rangeText = (it: ResultItem) =>
+  it.scoreLo != null && it.scoreHi != null ? `${Math.round(it.scoreLo)}\u2013${Math.round(it.scoreHi)}` : null;

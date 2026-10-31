@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BarChart3, ChevronRight, Columns2, Target, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { BarChart3, ChevronRight, Columns2, Loader2, Target, Trash2, Users } from "lucide-react";
 import { Pill, cx } from "@/components/ui";
 import { RunControl } from "@/components/RunControl";
 import { TestStatus } from "@/components/TestStatus";
@@ -48,10 +49,16 @@ export function ResultsView({ test, items }: { test: ResultTest; items: ResultIt
               {test.personas.length > 0 && <Pill>{test.personas.length} simulated viewers</Pill>}
             </div>
           </div>
-          <RunControl testId={test.id} status={test.status} hasResults={hasResults} />
+          <div className="flex items-center gap-2">
+            <RunControl testId={test.id} status={test.status} hasResults={hasResults} initialProgress={test.progress} />
+            <DeleteTest testId={test.id} />
+          </div>
         </div>
         {test.status === "failed" && test.error && (
           <p className="rounded-xl border border-bad/30 bg-bad/10 px-4 py-3 text-sm text-bad">The last run failed: {test.error}</p>
+        )}
+        {test.status === "ready" && test.error && (
+          <p className="rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-sm text-warn">{test.error}</p>
         )}
       </header>
 
@@ -105,7 +112,19 @@ function Simulating({ test, items }: { test: ResultTest; items: ResultItem[] }) 
         <h2 className="mt-2 font-serif text-4xl leading-tight tracking-tight">
           {test.personas.length ? `${test.personas.length} viewers are watching your ads` : "Assembling your viewer panel"}
         </h2>
-        <p className="mt-1 text-sm text-muted">Usually one to three minutes. You can leave this page; the results will be waiting.</p>
+        <p className="mt-1 text-sm text-muted">Every viewer watches every ad on their own, and each ad is scored more than once. You can leave this page; the work keeps going and the results will be waiting.</p>
+        {test.progress.total > 0 && (
+          <div className="mt-5 max-w-md">
+            <div className="flex justify-between text-xs text-muted">
+              <span>{test.progress.done} of {test.progress.total} steps</span>
+              <span>{Math.round(((test.progress.done + test.progress.failed) / test.progress.total) * 100)}%</span>
+            </div>
+            <div className="mt-1.5 h-1.5 rounded-full bg-surface-3">
+              <div className="h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${((test.progress.done + test.progress.failed) / test.progress.total) * 100}%` }} />
+            </div>
+            {test.progress.failed > 0 && <p className="mt-1.5 text-xs text-warn">{test.progress.failed} steps failed after retries; results will use the rest.</p>}
+          </div>
+        )}
 
         {test.personas.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-3">
@@ -130,5 +149,33 @@ function Simulating({ test, items }: { test: ResultTest; items: ResultItem[] }) 
       </div>
       <style>{`@keyframes scan { 0% { top: -20%; } 100% { top: 100%; } }`}</style>
     </section>
+  );
+}
+
+function DeleteTest({ testId }: { testId: string }) {
+  const router = useRouter();
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function del() {
+    setBusy(true);
+    const res = await fetch(`/api/tests/${testId}`, { method: "DELETE" });
+    if (res.ok) { router.push("/app/tests"); router.refresh(); } else setBusy(false);
+  }
+  if (!confirm) {
+    return (
+      <button onClick={() => setConfirm(true)} aria-label="Delete test" title="Delete test"
+        className="grid size-9 place-items-center rounded-lg border border-line-strong bg-surface-2 text-muted transition hover:border-bad/40 hover:text-bad">
+        <Trash2 className="size-4" />
+      </button>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2 rounded-lg border border-bad/30 bg-bad/10 px-2 py-1">
+      <span className="text-xs text-bad">Delete test and its videos?</span>
+      <button onClick={del} disabled={busy} className="rounded-md bg-bad px-2 py-1 text-xs font-semibold text-black disabled:opacity-60">
+        {busy ? <Loader2 className="size-3 animate-spin" /> : "Delete"}
+      </button>
+      <button onClick={() => setConfirm(false)} className="px-1 text-xs text-muted hover:text-fg">Cancel</button>
+    </div>
   );
 }
