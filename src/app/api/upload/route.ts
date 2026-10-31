@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { getViewer } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
 /** Issues short-lived tokens so the browser uploads creatives straight to Vercel Blob (bypasses the 4.5 MB function body limit). */
 export async function POST(req: Request) {
   const body = (await req.json()) as HandleUploadBody;
+  if (body.type === "blob.generate-client-token" && !(await getViewer())) {
+    return NextResponse.json({ error: "Please log in again" }, { status: 401 });
+  }
   try {
     const result = await handleUpload({
       body,
