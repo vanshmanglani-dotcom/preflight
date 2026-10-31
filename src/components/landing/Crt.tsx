@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const CMD = `preflight run diwali-hooks --panel "metro women 25-34"`;
+const CMD = `preflight run diwali-hooks --viewers 8`;
 const ROWS = [
   { id: "AD_01", name: "price-first", score: 71 },
   { id: "AD_02", name: "ugc-unbox", score: 58 },
