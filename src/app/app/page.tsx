@@ -23,7 +23,7 @@ export default async function Overview() {
       <header className="flex flex-wrap items-end justify-between gap-4 animate-fade-up">
         <div>
           <p className="text-sm text-muted">{viewer.workspace.name}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{greeting()}, {first}.</h1>
+          <h1 className="mt-1 font-serif text-5xl leading-none tracking-tight sm:text-6xl">{greeting()}, <span className="italic">{first}.</span></h1>
         </div>
         <ButtonLink href="/app/tests/new" size="lg"><Upload className="size-4" />Predict new creatives</ButtonLink>
       </header>
@@ -44,7 +44,7 @@ export default async function Overview() {
 
           <section className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold tracking-tight">Recent tests</h2>
+              <h2 className="font-serif text-3xl tracking-tight">Recent <span className="italic">tests</span></h2>
               <Link href="/app/tests" className="flex items-center gap-1 text-sm text-muted hover:text-fg">View all <ArrowRight className="size-3.5" /></Link>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -68,7 +68,7 @@ function Onboarding() {
       <div className="glow absolute inset-0" />
       <div className="relative">
         <p className="text-sm font-medium text-accent">Your workspace is ready</p>
-        <h2 className="mt-2 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">Run your first test. The best one uses ads you&apos;ve already run.</h2>
+        <h2 className="mt-2 max-w-xl font-serif text-4xl leading-tight tracking-tight">Run your first test. The best one uses ads you&apos;ve already run.</h2>
         <p className="mt-3 max-w-xl text-muted">Upload past creatives where you know the winner. If Preflight picks it, you&apos;ll know you can trust it with the next launch.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {steps.map((s, i) => (
