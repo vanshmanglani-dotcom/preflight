@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { ACTUAL_METRIC, topKHit } from "@/lib/scoring";
+import { progressFor } from "@/lib/pipeline";
 
 const { tests, brands, creatives, predictions, outcomes } = schema;
 
@@ -101,5 +102,6 @@ export async function getTestBundle(testId: string, workspaceId: string) {
   const items = cs
     .map((c) => ({ creative: c, prediction: predBy.get(c.id) ?? null, outcome: outBy.get(c.id) ?? null }))
     .sort((a, b) => (a.prediction?.rank ?? 999) - (b.prediction?.rank ?? 999));
-  return { test: row.test, brand: row.brand, items };
+  const progress = await progressFor(testId);
+  return { test: row.test, brand: row.brand, items, progress };
 }
