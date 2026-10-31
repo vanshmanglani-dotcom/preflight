@@ -3,6 +3,7 @@ import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { getViewer, testInWorkspace } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -10,7 +11,10 @@ export const runtime = "nodejs";
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [c] = await db.select().from(schema.creatives).where(eq(schema.creatives.id, id));
-  if (!c?.localPath) return new Response("Not found", { status: 404 });
+  const viewer = await getViewer();
+  if (!c?.localPath || !viewer || !(await testInWorkspace(c.testId, viewer.workspace.id))) {
+    return new Response("Not found", { status: 404 });
+  }
   const { size } = await stat(c.localPath).catch(() => ({ size: -1 }));
   if (size < 0) return new Response("File missing", { status: 404 });
 
