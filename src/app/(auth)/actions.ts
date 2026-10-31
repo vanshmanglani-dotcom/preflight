@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, count, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
@@ -34,10 +34,16 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
 export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
-  const [user] = email ? await db.select().from(schema.users).where(eq(schema.users.email, email)) : [];
+  if (!email) return { error: "Enter your email.", email };
+  const [{ n }] = await db.select({ n: count() }).from(schema.loginAttempts)
+    .where(and(eq(schema.loginAttempts.email, email), gt(schema.loginAttempts.createdAt, new Date(Date.now() - 15 * 60_000))));
+  if (n >= 8) return { error: "Too many attempts. Wait 15 minutes and try again.", email };
+  const [user] = await db.select().from(schema.users).where(eq(schema.users.email, email));
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    await db.insert(schema.loginAttempts).values({ email });
     return { error: "That email and password don't match.", email };
   }
+  await db.delete(schema.loginAttempts).where(eq(schema.loginAttempts.email, email));
   await createSession(user.id);
   redirect("/app");
 }
