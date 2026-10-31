@@ -24,7 +24,7 @@ const schema = {
   required: ["personas"],
 };
 
-/** Create a fixed panel of realistic viewers for one test, so every creative is judged by the same people. */
+/** Create a panel of realistic viewers. Saved per audience, so every test for that audience uses the same people. */
 export async function generatePersonas(audience: string, count = 8): Promise<Persona[]> {
   const prompt = `Create ${count} realistic, varied people from this Indian ad audience:
 "${audience}"
@@ -40,5 +40,6 @@ Use ids p1..p${count}.`;
   });
   const parsed = JSON.parse(res.text ?? "{}") as { personas?: Persona[] };
   if (!parsed.personas?.length) throw new Error("Gemini returned no personas");
-  return parsed.personas;
+  // Stable, unique ids regardless of what the model returned
+  return parsed.personas.slice(0, count).map((p, i) => ({ ...p, id: `p${i + 1}` }));
 }
