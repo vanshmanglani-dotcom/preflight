@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { saveUpload } from "@/lib/storage";
+import { getViewer } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -32,6 +33,8 @@ type NewCreative = { label: string; mediaType: "video" | "image"; mimeType: stri
  * - multipart form with the files themselves (local dev without Blob: saved to ./uploads)
  */
 export async function POST(req: Request) {
+  const viewer = await getViewer();
+  if (!viewer) return NextResponse.json({ error: "Please log in again" }, { status: 401 });
   let fields: unknown;
   let incoming: NewCreative[];
 
@@ -66,9 +69,10 @@ export async function POST(req: Request) {
   if (incoming.length > MAX_FILES) return NextResponse.json({ error: `Up to ${MAX_FILES} creatives per test` }, { status: 400 });
 
   const f = parsed.data;
-  let [brand] = await db.select().from(schema.brands).where(eq(schema.brands.name, f.brandName));
+  let [brand] = await db.select().from(schema.brands)
+    .where(and(eq(schema.brands.name, f.brandName), eq(schema.brands.workspaceId, viewer.workspace.id)));
   if (!brand) {
-    [brand] = await db.insert(schema.brands).values({ name: f.brandName, category: f.category || null }).returning();
+    [brand] = await db.insert(schema.brands).values({ name: f.brandName, category: f.category || null, workspaceId: viewer.workspace.id }).returning();
   }
   const [test] = await db.insert(schema.tests).values({
     brandId: brand.id,
