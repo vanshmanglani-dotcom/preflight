@@ -2,51 +2,42 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2, RotateCw } from "lucide-react";
 
-export function RunControl({ testId, status, error, hasResults }: {
-  testId: string; status: string; error: string | null; hasResults: boolean;
-}) {
+/** Starts a run, and while one is going, keeps the page fresh until it finishes. */
+export function RunControl({ testId, status, hasResults }: { testId: string; status: string; hasResults: boolean }) {
   const router = useRouter();
   const [running, setRunning] = useState(status === "processing");
   const [msg, setMsg] = useState<string | null>(null);
 
+  useEffect(() => setRunning(status === "processing"), [status]);
   useEffect(() => {
     if (!running) return;
     const timer = setInterval(async () => {
       const res = await fetch(`/api/tests/${testId}/status`, { cache: "no-store" });
-      const data = await res.json();
-      if (data.status !== "processing") {
-        setRunning(false);
-        router.refresh();
-      }
-    }, 3000);
+      const data = await res.json().catch(() => ({}));
+      router.refresh();
+      if (data.status && data.status !== "processing") setRunning(false);
+    }, 4000);
     return () => clearInterval(timer);
   }, [running, testId, router]);
 
   async function run() {
     setMsg(null);
     const res = await fetch(`/api/tests/${testId}/analyze`, { method: "POST" });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) return setMsg(data.error ?? "Could not start");
     setRunning(true);
+    router.refresh();
   }
 
-  if (running) {
-    return (
-      <div className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
-        Simulating viewers for each creative. Usually 1-3 minutes; this page updates on its own.
-      </div>
-    );
-  }
   return (
-    <div className="space-y-2">
-      {status === "failed" && error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">Last run failed: {error}</p>
-      )}
-      {msg && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{msg}</p>}
-      <button onClick={run} className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium hover:border-neutral-900">
-        {hasResults ? "Re-run prediction" : "Run prediction"}
+    <div className="flex items-center gap-3">
+      {msg && <span className="text-sm text-bad">{msg}</span>}
+      <button onClick={run} disabled={running}
+        className="inline-flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-surface-2 px-3.5 text-sm font-medium transition hover:bg-surface-3 disabled:opacity-50">
+        {running ? <Loader2 className="size-4 animate-spin" /> : <RotateCw className="size-4" />}
+        {running ? "Simulating..." : hasResults ? "Re-run" : "Run prediction"}
       </button>
     </div>
   );
