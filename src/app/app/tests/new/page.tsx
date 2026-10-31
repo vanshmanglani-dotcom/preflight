@@ -12,7 +12,7 @@ export default async function NewTestPage() {
     <div className="mx-auto max-w-3xl space-y-8">
       <header className="animate-fade-up">
         <p className="text-sm text-muted">New test</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Which of these will win?</h1>
+        <h1 className="mt-1 font-serif text-5xl leading-none tracking-tight sm:text-6xl">Which of these will <span className="italic">win?</span></h1>
         <p className="mt-2 text-muted">Upload the variants you&apos;re deciding between. Every one is judged by the same simulated audience.</p>
       </header>
       <NewTestForm
