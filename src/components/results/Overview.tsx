@@ -30,7 +30,7 @@ export function Overview({ items, onOpen }: { items: ResultItem[]; onOpen: (id: 
           </button>
           <div className="flex min-w-0 flex-col">
             <div className="flex items-center gap-2 text-sm font-medium text-accent"><Trophy className="size-4" />Predicted winner</div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{win.label}</h2>
+            <h2 className="mt-2 font-serif text-4xl leading-none tracking-tight sm:text-5xl">{win.label}</h2>
             {margin != null && (
               <p className="mt-1 text-sm text-muted">
                 Leads #{runnerUp.rank} <span className="text-fg">{runnerUp.label}</span> by <span className="font-semibold text-accent">{margin} pts</span>

@@ -53,7 +53,7 @@ export function Viewers({ personas, items }: { personas: Persona[]; items: Resul
                   return (
                     <td key={it.id} title={r ? (r.stopsScrolling ? `Watched ${secs(r.watchedUntilSec)}` : "Scrolled past") : ""}
                       className={cx("h-10 min-w-16 rounded-lg text-center text-[11px] tabular-nums transition", focus === p.id && "ring-1 ring-line-strong")}
-                      style={{ background: s ? `rgb(200 255 77 / ${0.08 + s * 0.62})` : "var(--color-surface-2)", color: s > 0.5 ? "var(--color-accent-ink)" : "var(--color-muted)" }}>
+                      style={{ background: s ? `rgb(92 255 157 / ${0.08 + s * 0.62})` : "var(--color-surface-2)", color: s > 0.5 ? "var(--color-accent-ink)" : "var(--color-muted)" }}>
                       {r ? (r.stopsScrolling ? (it.mediaType === "video" ? secs(r.watchedUntilSec) : "✓") : "skip") : "–"}
                     </td>
                   );

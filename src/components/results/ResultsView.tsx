@@ -38,7 +38,7 @@ export function ResultsView({ test, items }: { test: ResultTest; items: ResultIt
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl font-semibold tracking-tight">{test.name}</h1>
+              <h1 className="font-serif text-5xl leading-none tracking-tight">{test.name}</h1>
               <TestStatus status={test.status} />
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -102,7 +102,7 @@ function Simulating({ test, items }: { test: ResultTest; items: ResultItem[] }) 
       <div className="glow absolute inset-0" />
       <div className="relative">
         <p className="flex items-center gap-2 text-sm font-medium text-accent"><span className="size-2 animate-pulse-soft rounded-full bg-accent" />Simulation in progress</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+        <h2 className="mt-2 font-serif text-4xl leading-tight tracking-tight">
           {test.personas.length ? `${test.personas.length} viewers are watching your ads` : "Assembling your viewer panel"}
         </h2>
         <p className="mt-1 text-sm text-muted">Usually one to three minutes. You can leave this page; the results will be waiting.</p>

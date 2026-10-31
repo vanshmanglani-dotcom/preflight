@@ -148,7 +148,7 @@ function Metric({ k, v }: { k: string; v: string }) {
   return <div><p className="text-xs text-faint">{k}</p><p className="mt-0.5 text-xl font-semibold tabular-nums">{v}</p></div>;
 }
 
-const AV = ["from-accent to-emerald-400", "from-indigo-400 to-violet-500", "from-orange-300 to-rose-400", "from-cyan-300 to-sky-500", "from-pink-300 to-fuchsia-500", "from-amber-200 to-yellow-500"];
+const AV = ["from-accent to-teal-400", "from-indigo-400 to-violet-500", "from-orange-300 to-rose-400", "from-cyan-300 to-sky-500", "from-pink-300 to-fuchsia-500", "from-amber-200 to-yellow-500"];
 export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
   const h = [...name].reduce((a, c) => a + c.charCodeAt(0), 0);
   return (
