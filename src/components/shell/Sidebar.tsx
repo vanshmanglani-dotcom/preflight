@@ -50,7 +50,7 @@ export function Sidebar({ workspace, user, brands }: Props) {
         {nav.map((n) => (
           <Link key={n.href} href={n.href}
             className={cx("flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition", n.active ? "bg-surface-3 text-fg" : "text-muted hover:bg-surface-2 hover:text-fg")}>
-            <n.icon className="size-4" />{n.label}
+            <n.icon className="size-4" />{n.label}{n.active && <span className="ml-auto size-1.5 rounded-full bg-phosphor shadow-[0_0_8px_var(--color-phosphor)]" />}
           </Link>
         ))}
       </nav>
@@ -69,7 +69,7 @@ export function Sidebar({ workspace, user, brands }: Props) {
 
       <div className="border-t border-line p-3">
         <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent to-emerald-400 text-xs font-bold text-accent-ink">{initials}</span>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent to-teal-400 text-xs font-bold text-accent-ink">{initials}</span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{user.name}</p>
             <p className="truncate text-xs text-faint">{user.email}</p>
