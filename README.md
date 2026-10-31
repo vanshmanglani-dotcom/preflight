@@ -13,6 +13,16 @@ Predict which ad creatives will win before spending on them.
 2. `.env` already has `DATABASE_URL`. Add your `GEMINI_API_KEY` (https://aistudio.google.com/apikey).
 3. `npm run dev` → open http://localhost:3000 and http://localhost:3000/api/health
 
+## Prediction method (v0.2-rubric-panel)
+Runs on a Postgres job queue (`jobs` table, `src/lib/queue.ts`): each AI call is its own job with retries and backoff; `/api/queue/work` workers hand off to each other, and the status endpoint restarts a stalled queue.
+1. **Panel**: saved per workspace + audience (`panels`), so re-runs use the same viewers.
+2. **Prepare**: upload each creative to Gemini once (reused for ~40h).
+3. **Facts** (`src/lib/ai/facts.ts`, temperature 0, `PREFLIGHT_FACT_PASSES` passes): checkable facts only.
+4. **Rubric** (`src/lib/rubric.ts`): 12 criteria scored 0-4 from facts by plain code; weights per goal.
+5. **Viewers** (`src/lib/ai/viewer.ts`): one call per viewer per run (`PREFLIGHT_PANEL_SIZE` × `PREFLIGHT_RUNS`), each blind to the others.
+6. **Combine** (`src/lib/aggregate.ts`): final = 0.6 viewers + 0.4 rubric; ranges by seeded bootstrap (10th-90th pct); ads whose ranges overlap are a tie.
+Tune with env vars `PREFLIGHT_PANEL_SIZE` (default 16), `PREFLIGHT_RUNS` (2), `PREFLIGHT_FACT_PASSES` (2).
+
 ## App structure (v0.2)
 - `/` landing page · `/signup`, `/login` accounts (email + password, scrypt, DB sessions)
 - `/app` dashboard · `/app/tests` all tests (filter by brand) · `/app/tests/new` upload flow
