@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui";
+import { Crt } from "@/components/landing/Crt";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -10,41 +11,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="w-full max-w-sm animate-fade-up">{children}</div>
         </div>
       </div>
-      <aside className="relative hidden overflow-hidden border-l border-line bg-surface lg:block">
-        <div className="glow absolute inset-0" />
-        <div className="grid-lines absolute inset-0" />
-        <div className="relative flex h-full flex-col justify-end p-12">
-          <AuthVisual />
-          <p className="mt-10 max-w-md text-2xl font-medium leading-snug tracking-tight">
-            Every ad you launch is a bet. <span className="text-muted">Preflight tells you which bets to place before you spend.</span>
-          </p>
+      <aside className="relative hidden overflow-hidden border-l border-line lg:flex lg:flex-col lg:items-center lg:justify-center lg:p-12">
+        <div className="spot absolute top-1/2 left-1/2 h-[120%] w-[140%] -translate-x-1/2 -translate-y-1/2" />
+        <div className="relative w-full max-w-md">
+          <Crt />
+          <div className="wood h-4 rounded-md shadow-[0_20px_30px_-8px_rgb(0_0_0/0.9)]" />
         </div>
+        <p className="relative mt-14 max-w-md text-center font-serif text-3xl leading-tight">
+          Every ad you launch is a bet. <span className="text-fg/55">Preflight tells you which ones to <span className="italic">place.</span></span>
+        </p>
       </aside>
-    </div>
-  );
-}
-
-function AuthVisual() {
-  const rows = [
-    { name: "Hook: price first", score: 71 },
-    { name: "UGC unboxing", score: 58 },
-    { name: "Founder story", score: 34 },
-    { name: "Studio product shot", score: 19 },
-  ];
-  return (
-    <div className="max-w-md rounded-2xl border border-line-strong bg-bg/70 p-5 backdrop-blur">
-      <div className="mb-4 flex items-center justify-between text-xs text-muted">
-        <span>Predicted ranking</span><span className="font-mono">8 simulated viewers</span>
-      </div>
-      <ul className="space-y-3">
-        {rows.map((r, i) => (
-          <li key={r.name} className="animate-fade-up" style={{ animationDelay: `${0.15 + i * 0.1}s` }}>
-            <div className="mb-1 flex justify-between text-sm"><span>#{i + 1} {r.name}</span><span className="tabular-nums text-muted">{r.score}</span></div>
-            <div className="h-1.5 rounded-full bg-surface-3"><div className={`h-full rounded-full ${i === 0 ? "bg-accent" : "bg-fg/30"}`} style={{ width: `${r.score}%` }} /></div>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 text-[11px] text-faint">Illustrative example</p>
     </div>
   );
 }
