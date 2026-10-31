@@ -13,7 +13,7 @@ export function AuthForm({ mode, action }: { mode: "login" | "signup"; action: (
   return (
     <form action={formAction} className="space-y-5">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{signup ? "Create your workspace" : "Welcome back"}</h1>
+        <h1 className="font-serif text-5xl leading-none tracking-tight">{signup ? <>Create your <span className="italic">workspace</span></> : <>Welcome <span className="italic">back</span></>}</h1>
         <p className="text-sm text-muted">
           {signup ? "Start predicting which creatives win. Free while in beta." : "Log in to see your tests and predictions."}
         </p>

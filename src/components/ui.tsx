@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 const BTN = {
-  primary: "bg-accent text-accent-ink hover:brightness-110 shadow-[0_0_0_1px_rgb(200_255_77/0.4),0_8px_24px_-8px_rgb(200_255_77/0.5)]",
+  primary: "bg-accent text-accent-ink hover:brightness-110 shadow-[0_0_0_1px_rgb(92_255_157/0.4),0_8px_24px_-8px_rgb(92_255_157/0.5)]",
   secondary: "bg-surface-2 text-fg border border-line-strong hover:bg-surface-3",
   ghost: "text-muted hover:text-fg hover:bg-surface-2",
   danger: "bg-bad/10 text-bad border border-bad/30 hover:bg-bad/20",
