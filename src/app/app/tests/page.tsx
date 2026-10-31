@@ -20,7 +20,7 @@ export default async function TestsPage({ searchParams }: { searchParams: Promis
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted">{brand ? "Brand" : "All brands"}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{brand?.name ?? "Tests"}</h1>
+          <h1 className="mt-1 font-serif text-5xl leading-none tracking-tight">{brand?.name ?? "Tests"}</h1>
         </div>
         <ButtonLink href="/app/tests/new"><Plus className="size-4" />New test</ButtonLink>
       </header>
