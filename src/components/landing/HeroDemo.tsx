@@ -11,7 +11,7 @@ export function HeroDemo() {
   const x = (i: number) => L + (i / 10) * (W - L - R);
   const y = (r: number) => T + (1 - r) * (H - T - B);
   return (
-    <div className="relative mx-auto max-w-5xl">
+    <div className="relative mx-auto max-w-5xl text-left">
       <div className="absolute -inset-x-10 -top-10 -bottom-10 rounded-[40px] bg-accent/10 blur-3xl" />
       <div className="relative overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-2xl shadow-black/60">
         <div className="flex items-center gap-2 border-b border-line px-4 py-3">
