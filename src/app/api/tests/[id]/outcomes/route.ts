@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
+import { getViewer, testInWorkspace } from "@/lib/auth";
 
 const num = z.number().finite().nonnegative().nullable().optional();
 const Body = z.object({
@@ -14,6 +15,10 @@ const Body = z.object({
 /** Save real results (entered by hand for now; Meta sync later). Percentages are stored as entered, e.g. 1.8 = 1.8%. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const viewer = await getViewer();
+  if (!viewer || !(await testInWorkspace(id, viewer.workspace.id))) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
   const parsed = Body.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: "Invalid numbers" }, { status: 400 });
 
