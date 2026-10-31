@@ -1,5 +1,5 @@
 import {
-  pgTable, uuid, text, timestamp, integer, real, jsonb, pgEnum,
+  pgTable, uuid, text, timestamp, integer, real, jsonb, pgEnum, uniqueIndex, index,
 } from "drizzle-orm/pg-core";
 
 export type Persona = {
@@ -24,6 +24,7 @@ export type CreativeBreakdown = {
 
 export type PersonaResult = {
   personaId: string;
+  run?: number;
   stopsScrolling: boolean;
   watchedUntilSec: number; // seconds watched; 0 = scrolled past
   clickProbability: number; // 0-1
@@ -31,6 +32,38 @@ export type PersonaResult = {
   reaction: string;
   dropOffReason: string | null;
 };
+
+/** Checkable facts the AI extracts from a creative; the rubric scores these with plain code. */
+export type Facts = {
+  durationSec: number;
+  hookSec: number | null; // first attention-grabbing moment
+  productFirstSec: number | null;
+  brandFirstSec: number | null;
+  brandRepeated: boolean;
+  claimClarity: "none" | "buried" | "clear";
+  claimSec: number | null;
+  mainClaim: string | null;
+  offer: "none" | "vague" | "specific";
+  offerText: string | null;
+  cta: "none" | "end_only" | "clear";
+  captions: "none" | "partial" | "full";
+  cutsPer10s: number;
+  deadAirSec: number;
+  spokenLanguage: string;
+  languageFit: "mismatch" | "partial" | "match";
+  socialProof: "none" | "generic" | "specific";
+  aspectRatio: "9:16" | "4:5" | "1:1" | "16:9" | "other";
+  textUnderUi: boolean;
+  nativeFeel: "ad" | "mixed" | "native";
+  summary: string;
+  hookDescription: string;
+  strengths: string[];
+  issues: { atSec: number | null; text: string; fix: string }[];
+};
+
+export type Range = { mid: number; lo: number; hi: number };
+export type RubricRow = { id: string; label: string; score: number; evidence: string; weight: number };
+export type Rates = { hook: Range; ctr: Range; purchase: Range };
 
 export const testGoal = pgEnum("test_goal", ["thumbstop", "clicks", "purchases"]);
 export const testStatus = pgEnum("test_status", ["draft", "processing", "ready", "failed"]);
@@ -76,6 +109,9 @@ export const tests = pgTable("tests", {
   audience: jsonb("audience").$type<{ preset?: string; description?: string }>(),
   status: testStatus("status").default("draft").notNull(),
   personas: jsonb("personas").$type<Persona[]>(),
+  panelId: uuid("panel_id"),
+  methodVersion: text("method_version"),
+  finalizedAt: timestamp("finalized_at", { withTimezone: true }),
   error: text("error"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
@@ -88,6 +124,9 @@ export const creatives = pgTable("creatives", {
   mediaType: mediaType("media_type").notNull(),
   mimeType: text("mime_type"),
   localPath: text("local_path"),
+  geminiFileName: text("gemini_file_name"),
+  geminiFileUri: text("gemini_file_uri"),
+  geminiUploadedAt: timestamp("gemini_uploaded_at", { withTimezone: true }),
   durationSec: real("duration_sec"),
   language: text("language"),
   metaAdId: text("meta_ad_id"), // links to real results later
@@ -105,6 +144,15 @@ export const predictions = pgTable("predictions", {
   attentionCurve: jsonb("attention_curve").$type<{ t: number; retention: number }[]>(),
   reasons: jsonb("reasons").$type<{ type: "strength" | "issue"; text: string; atSec?: number; fix?: string }[]>(),
   breakdown: jsonb("breakdown").$type<CreativeBreakdown>(),
+  scoreLo: real("score_lo"),
+  scoreHi: real("score_hi"),
+  tieGroup: integer("tie_group"),
+  viewerScore: real("viewer_score"),
+  rubricScore: real("rubric_score"),
+  rubric: jsonb("rubric").$type<RubricRow[]>(),
+  facts: jsonb("facts").$type<Facts>(),
+  rates: jsonb("rates").$type<Rates>(),
+  runs: integer("runs"),
   personaResults: jsonb("persona_results").$type<PersonaResult[]>(),
   modelVersion: text("model_version").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -122,3 +170,35 @@ export const outcomes = pgTable("outcomes", {
   roas: real("roas"),
   capturedAt: timestamp("captured_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/** A saved viewer panel: the same people judge every test for the same audience. */
+export const panels = pgTable("panels", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  workspaceId: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }).notNull(),
+  audienceKey: text("audience_key").notNull(),
+  audienceText: text("audience_text").notNull(),
+  personas: jsonb("personas").$type<Persona[]>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [uniqueIndex("panels_ws_audience").on(t.workspaceId, t.audienceKey)]);
+
+/** Postgres-backed job queue. Each AI call is its own small job that can retry. */
+export const jobs = pgTable("jobs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  testId: uuid("test_id").references(() => tests.id, { onDelete: "cascade" }).notNull(),
+  creativeId: uuid("creative_id").references(() => creatives.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(), // panel | prepare | facts | viewer
+  payload: jsonb("payload").$type<Record<string, unknown>>().default({}).notNull(),
+  status: text("status").default("queued").notNull(), // queued | running | done | failed
+  attempts: integer("attempts").default(0).notNull(),
+  runAfter: timestamp("run_after", { withTimezone: true }).defaultNow().notNull(),
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  result: jsonb("result"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("jobs_claim").on(t.status, t.runAfter), index("jobs_test").on(t.testId)]);
+
+export const loginAttempts = pgTable("login_attempts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("login_attempts_email").on(t.email, t.createdAt)]);
