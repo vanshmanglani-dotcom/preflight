@@ -51,3 +51,8 @@ src/db/             Drizzle schema + client
 src/lib/ai/         Gemini client (analysis + persona simulation go here)
 drizzle/            generated SQL migrations
 ```
+
+## Google sign-in (optional)
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (Google Cloud → APIs & Services → Credentials → OAuth client, type "Web application").
+Authorized redirect URI: `https://<your-domain>/api/auth/google/callback`. Set `APP_URL` if the app runs behind a different domain.
+The "Continue with Google" button only appears once both variables are set. A verified Google email that matches an existing account is linked to it.
