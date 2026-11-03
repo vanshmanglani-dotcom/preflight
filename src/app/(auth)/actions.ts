@@ -39,6 +39,7 @@ export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
     .where(and(eq(schema.loginAttempts.email, email), gt(schema.loginAttempts.createdAt, new Date(Date.now() - 15 * 60_000))));
   if (n >= 8) return { error: "Too many attempts. Wait 15 minutes and try again.", email };
   const [user] = await db.select().from(schema.users).where(eq(schema.users.email, email));
+  if (user && !user.passwordHash) return { error: "This account uses Google. Use \"Continue with Google\" above.", email };
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
     await db.insert(schema.loginAttempts).values({ email });
     return { error: "That email and password don't match.", email };
