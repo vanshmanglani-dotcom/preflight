@@ -73,6 +73,9 @@ export function AuthForm({ mode, action, google = false, errorCode }: {
           {signup ? "Log in" : "Create a workspace"}
         </Link>
       </p>
+      <p className="text-center text-xs text-faint">
+        By continuing you agree to our <Link href="/terms" className="underline underline-offset-2 hover:text-fg">Terms</Link> and <Link href="/privacy" className="underline underline-offset-2 hover:text-fg">Privacy Policy</Link>.
+      </p>
     </form>
   );
 }
