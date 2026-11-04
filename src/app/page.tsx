@@ -107,7 +107,7 @@ export default async function Landing() {
           <Reveal as="h2" className="mb-14 text-center font-serif text-[clamp(3rem,8vw,7rem)] leading-[0.9] tracking-tight">Stop paying<br />to find <span className="italic">out.</span></Reveal>
           <Reveal delay={0.1}><Console cta={cta} /></Reveal>
           <p className="mt-6 flex flex-wrap justify-between gap-2 px-2 text-xs text-faint">
-            <span>© {new Date().getFullYear()} Preflight</span>
+            <span>© {new Date().getFullYear()} Preflight · <Link href="/privacy" className="hover:text-fg">Privacy</Link> · <Link href="/terms" className="hover:text-fg">Terms</Link></span>
             <span>Predictions are estimates, not guarantees. Sample screens are illustrative.</span>
           </p>
         </div>
