@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { firebaseConfig } from "@/lib/firebaseConfig";
 
@@ -19,17 +19,23 @@ function GoogleIcon() {
 export function GoogleButton() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  type Fb = { auth: import("firebase/auth").Auth; mod: typeof import("firebase/auth") };
+  const fb = useRef<Fb | null>(null);
+  const loading = useRef<Promise<Fb> | null>(null);
+
+  // Load Firebase before the click: Safari and phones block popups that open after a delay.
+  const load = () => (loading.current ??= Promise.all([import("firebase/app"), import("firebase/auth")]).then(([app, mod]) => {
+    const a = app.getApps()[0] ?? app.initializeApp(firebaseConfig);
+    return (fb.current = { auth: mod.getAuth(a), mod });
+  }));
+  useEffect(() => { load().catch(() => { loading.current = null; }); }, []);
 
   async function go() {
     setBusy(true);
     setError(null);
     try {
-      const [{ initializeApp, getApps }, { getAuth, GoogleAuthProvider, signInWithPopup, signOut }] = await Promise.all([
-        import("firebase/app"),
-        import("firebase/auth"),
-      ]);
-      const app = getApps()[0] ?? initializeApp(firebaseConfig);
-      const auth = getAuth(app);
+      const { auth, mod } = fb.current ?? (await load());
+      const { GoogleAuthProvider, signInWithPopup, signOut } = mod;
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
       const cred = await signInWithPopup(auth, provider);
@@ -54,7 +60,9 @@ export function GoogleButton() {
           ? "Your browser blocked the Google popup. Allow popups for this site and try again."
           : code === "auth/unauthorized-domain"
             ? "This site isn't approved for Google sign-in yet."
-            : (e as Error).message || "Google sign-in didn't finish. Try again.",
+            : code === "auth/network-request-failed"
+              ? "Couldn't reach Google. Check your connection and try again."
+              : (e as Error).message || "Google sign-in didn't finish. Try again.",
       );
       setBusy(false);
     }
