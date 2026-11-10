@@ -10,7 +10,7 @@ export const metadata = { title: "Library · Preflight" };
 
 const STATUS = { pending: ["warn", "Waiting for review"], approved: ["good", "Approved"], rejected: ["bad", "Not approved"] } as const;
 
-export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; tab?: string; sent?: string }> }) {
+export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; tab?: string; sent?: string; attached?: string }> }) {
   const viewer = await requireViewer();
   const sp = await searchParams;
   const category = (CATEGORIES as readonly string[]).includes(sp.category ?? "") ? sp.category : undefined;
@@ -29,9 +29,15 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           <h1 className="mt-1 font-serif text-5xl leading-none tracking-tight">Ad <span className="italic">library</span></h1>
           <p className="mt-2 max-w-xl text-sm text-muted">Ads the community thinks are worth learning from. Every submission is checked by our team before it shows here.</p>
         </div>
-        <ButtonLink href="/app/library/submit"><Plus className="size-4" />Submit an ad</ButtonLink>
+        <div className="flex gap-2">
+          <ButtonLink href="/app/library/save-tool" variant="secondary">Save from Ad Library</ButtonLink>
+          <ButtonLink href="/app/library/submit"><Plus className="size-4" />Submit an ad</ButtonLink>
+        </div>
       </header>
 
+      {sp.attached && (
+        <p className="rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-accent">This ad was already in the library without a video. We added the one you captured.</p>
+      )}
       {sp.sent && (
         <p className="rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-accent">Thanks! Your ad was sent for review. You can follow it under My submissions.</p>
       )}
