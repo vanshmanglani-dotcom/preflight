@@ -26,8 +26,16 @@ export function LibraryCard({ ad, footer }: { ad: LibraryItem; footer?: React.Re
             <img src={ad.mediaUrl} alt={`${ad.brand} ad`} className="size-full object-cover" loading="lazy" />
           )
         ) : (
-          <div className="grid size-full place-items-center p-6 text-center text-sm text-muted">
-            No file uploaded.{ad.adLibraryUrl ? " Open it in the Ad Library." : ""}
+          <div className="relative grid size-full place-items-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_120%,rgb(92_255_157/0.18),transparent_60%)] p-6 text-center">
+            <div className="space-y-4">
+              <p className="font-serif text-4xl leading-none">{ad.brand}</p>
+              {ad.adLibraryUrl ? (
+                <a href={ad.adLibraryUrl} target="_blank" rel="noopener noreferrer nofollow"
+                  className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-surface-2 px-4 py-2 text-sm hover:border-accent/50">
+                  Watch in Ad Library <ExternalLink className="size-3.5" />
+                </a>
+              ) : <p className="text-sm text-muted">No preview yet</p>}
+            </div>
           </div>
         )}
       </div>
