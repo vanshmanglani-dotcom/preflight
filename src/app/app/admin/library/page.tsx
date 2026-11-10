@@ -6,7 +6,7 @@ import { AdminNav } from "@/components/admin/AdminNav";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { LibraryCard } from "@/components/library/LibraryCard";
 import { Card, cx } from "@/components/ui";
-import { approveAd, deleteAd, rejectAd } from "../actions";
+import { approveAd, attachMediaFromUrl, deleteAd, rejectAd } from "../actions";
 
 export const dynamic = "force-dynamic";
 const TABS = ["pending", "approved", "rejected"] as const;
@@ -40,6 +40,7 @@ export default async function AdminLibrary({ searchParams }: { searchParams: Pro
               <div className="flex flex-wrap gap-2 px-1">
                 {status !== "approved" && <ActionButton label="Approve" variant="primary" action={approveAd.bind(null, ad.id)} />}
                 {status !== "rejected" && <ActionButton label="Reject" variant="secondary" askReason="Reason (shown to submitter)" action={rejectAd.bind(null, ad.id)} />}
+                {!ad.mediaUrl && <ActionButton label="Add video" askReason="Paste the ad's video/image link" action={attachMediaFromUrl.bind(null, ad.id)} />}
                 <ActionButton label="Delete" variant="danger" action={deleteAd.bind(null, ad.id)} confirm="Delete this ad and its file permanently?" />
               </div>
             </div>
