@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
         isNew = true;
       }
     }
+    if (user.disabledAt) return NextResponse.json({ error: "This account has been disabled. Contact support." }, { status: 403 });
     await createSession(user.id);
     return NextResponse.json({ redirect: isNew ? "/app?welcome=1" : "/app" });
   } catch (e) {
