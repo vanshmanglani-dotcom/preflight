@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FlaskConical, LayoutGrid, LogOut, Menu, Plus, Search, X } from "lucide-react";
+import { FlaskConical, LayoutGrid, Library, LogOut, Menu, Plus, Search, Shield, X } from "lucide-react";
 import { Kbd, Logo, cx } from "@/components/ui";
 import { logOut } from "@/app/(auth)/actions";
 
@@ -11,9 +11,10 @@ type Props = {
   workspace: string;
   user: { name: string; email: string };
   brands: { id: string; name: string }[];
+  isAdmin?: boolean;
 };
 
-export function Sidebar({ workspace, user, brands }: Props) {
+export function Sidebar({ workspace, user, brands, isAdmin }: Props) {
   const pathname = usePathname();
   const params = useSearchParams();
   const [open, setOpen] = useState(false);
@@ -23,6 +24,8 @@ export function Sidebar({ workspace, user, brands }: Props) {
   const nav = [
     { href: "/app", label: "Overview", icon: LayoutGrid, active: pathname === "/app" },
     { href: "/app/tests", label: "Tests", icon: FlaskConical, active: pathname.startsWith("/app/tests") && pathname !== "/app/tests/new" && !brandParam },
+    { href: "/app/library", label: "Ad library", icon: Library, active: pathname.startsWith("/app/library") },
+    ...(isAdmin ? [{ href: "/app/admin", label: "Admin", icon: Shield, active: pathname.startsWith("/app/admin") }] : []),
   ];
   const initials = user.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
