@@ -7,7 +7,7 @@ import { kickWorkers } from "@/lib/queue";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-const WORKERS = 4;
+const WORKERS = 8;
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
