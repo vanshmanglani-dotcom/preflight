@@ -23,9 +23,9 @@ export function Viewers({ personas, items }: { personas: Persona[]; items: Resul
 
   return (
     <div className="space-y-6">
-      <section className="overflow-x-auto rounded-3xl border border-line bg-surface p-5 scrollbar-thin">
+      <section className="max-h-[680px] overflow-auto rounded-3xl border border-line bg-surface p-5 scrollbar-thin">
         <div className="mb-4">
-          <h3 className="font-semibold">Who stopped for what</h3>
+          <h3 className="font-semibold">Who stopped for what <span className="font-normal text-muted">· {personas.length} viewers</span></h3>
           <p className="text-sm text-muted">Each cell is one viewer meeting one creative. Brighter means they watched longer.</p>
         </div>
         <table className="w-full border-separate border-spacing-1 text-sm">
