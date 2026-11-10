@@ -8,6 +8,7 @@ import { db, schema } from "@/db";
 import { assertAdmin } from "@/lib/auth";
 import { startTest } from "@/lib/pipeline";
 import { kickWorkers } from "@/lib/queue";
+import { isAllowedMediaUrl, rehostRemoteMedia } from "@/lib/remoteMedia";
 
 const { libraryAds, users, sessions, tests, adminEvents } = schema;
 const isUuid = (s: string) => /^[0-9a-f-]{36}$/i.test(s);
@@ -120,5 +121,27 @@ export async function markTestFailed(testId: string): Promise<ActionResult> {
   await log(admin.user.id, "test.stop", "test", testId);
   revalidatePath("/app/admin/tests");
   revalidatePath("/app/admin");
+  return { ok: true };
+}
+
+/** Give a library ad its video/image from a Meta media link (e.g. right-click → Copy video address in the Ad Library). */
+export async function attachMediaFromUrl(id: string, url?: string): Promise<ActionResult> {
+  const admin = await assertAdmin();
+  if (!isUuid(id)) return fail("Unknown ad");
+  const link = String(url ?? "").trim();
+  if (!isAllowedMediaUrl(link)) return fail("Paste a video or image link from the Ad Library (it starts with https://…fbcdn.net).");
+  let media;
+  try {
+    media = await rehostRemoteMedia(link);
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+  const [row] = await db.update(libraryAds).set({
+    mediaUrl: media.url, mediaType: media.type.startsWith("video/") ? "video" : "image", mimeType: media.type,
+  }).where(eq(libraryAds.id, id)).returning({ id: libraryAds.id });
+  if (!row) return fail("That ad no longer exists.");
+  await log(admin.user.id, "library.attach_media", "library_ad", id);
+  revalidatePath("/app/admin/library");
+  revalidatePath("/app/library");
   return { ok: true };
 }
