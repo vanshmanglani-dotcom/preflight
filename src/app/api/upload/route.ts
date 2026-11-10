@@ -14,11 +14,16 @@ export async function POST(req: Request) {
     const result = await handleUpload({
       body,
       request: req,
-      onBeforeGenerateToken: async () => ({
-        allowedContentTypes: ["video/*", "image/*"],
-        maximumSizeInBytes: 200 * 1024 * 1024,
-        addRandomSuffix: true,
-      }),
+      onBeforeGenerateToken: async (pathname) => {
+        // Only our own folders; anything else is refused
+        const folder = pathname.split("/")[0];
+        if (folder !== "creatives" && folder !== "library") throw new Error("Upload path not allowed");
+        return {
+          allowedContentTypes: ["video/*", "image/*"],
+          maximumSizeInBytes: (folder === "library" ? 100 : 200) * 1024 * 1024,
+          addRandomSuffix: true,
+        };
+      },
     });
     return NextResponse.json(result);
   } catch (e) {
