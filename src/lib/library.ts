@@ -44,6 +44,8 @@ export const Submission = z.object({
     url: blobUrl,
     type: z.string().regex(/^(video|image)\//, "Only videos and images"),
   }).nullable().optional(),
+  /** A video/image link from Meta's CDN, captured by the Save to Preflight button. Downloaded and stored on submit. */
+  remoteMediaUrl: z.string().trim().max(2000).optional().or(z.literal("")),
   startedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
   stillActive: z.boolean().optional(),
 });
@@ -69,7 +71,7 @@ export async function submissionLimits(userId: string) {
 
 /** Is this Ad Library ad already in the library or waiting for review? */
 export async function findDuplicate(adLibraryId: string) {
-  const [row] = await db.select({ id: schema.libraryAds.id, status: schema.libraryAds.status }).from(schema.libraryAds)
+  const [row] = await db.select({ id: schema.libraryAds.id, status: schema.libraryAds.status, mediaUrl: schema.libraryAds.mediaUrl }).from(schema.libraryAds)
     .where(and(eq(schema.libraryAds.adLibraryId, adLibraryId), inArray(schema.libraryAds.status, ["pending", "approved"])))
     .limit(1);
   return row ?? null;
