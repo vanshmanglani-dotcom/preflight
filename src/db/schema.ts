@@ -1,5 +1,5 @@
 import {
-  pgTable, uuid, text, timestamp, integer, real, jsonb, pgEnum, uniqueIndex, index,
+  pgTable, uuid, text, timestamp, integer, real, jsonb, pgEnum, uniqueIndex, index, boolean, date,
 } from "drizzle-orm/pg-core";
 
 export type Persona = {
@@ -81,6 +81,8 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   passwordHash: text("password_hash"), // null for Google-only accounts
   googleSub: text("google_sub").unique(),
+  role: text("role").default("member").notNull(), // member | admin
+  disabledAt: timestamp("disabled_at", { withTimezone: true }),
   workspaceId: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
@@ -203,3 +205,42 @@ export const loginAttempts = pgTable("login_attempts", {
   email: text("email").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("login_attempts_email").on(t.email, t.createdAt)]);
+
+/**
+ * Community library: ads people think are good. Nothing shows on the board until an admin approves it.
+ * status: pending | approved | rejected
+ */
+export const libraryAds = pgTable("library_ads", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  submittedBy: uuid("submitted_by").references(() => users.id, { onDelete: "set null" }),
+  brand: text("brand").notNull(),
+  category: text("category").notNull(),
+  why: text("why").notNull(),
+  adLibraryUrl: text("ad_library_url"),
+  adLibraryId: text("ad_library_id"),
+  mediaUrl: text("media_url"),
+  mediaType: text("media_type"), // video | image
+  mimeType: text("mime_type"),
+  startedOn: date("started_on"),
+  stillActive: boolean("still_active"),
+  status: text("status").default("pending").notNull(),
+  rejectReason: text("reject_reason"),
+  reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("library_status").on(t.status, t.createdAt),
+  index("library_submitter").on(t.submittedBy, t.createdAt),
+  index("library_adlib").on(t.adLibraryId),
+]);
+
+/** What admins did, for accountability. */
+export const adminEvents = pgTable("admin_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  adminId: uuid("admin_id").references(() => users.id, { onDelete: "set null" }),
+  action: text("action").notNull(),
+  targetType: text("target_type").notNull(),
+  targetId: text("target_id"),
+  detail: jsonb("detail").$type<Record<string, unknown>>(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("admin_events_time").on(t.createdAt)]);
