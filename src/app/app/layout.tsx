@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen">
       <Suspense>
-        <Sidebar workspace={viewer.workspace.name} user={viewer.user} brands={brands} />
+        <Sidebar workspace={viewer.workspace.name} user={viewer.user} brands={brands} isAdmin={viewer.isAdmin} />
       </Suspense>
       <CommandPalette tests={tests.map((t) => ({ id: t.id, name: t.name, brand: t.brand.name }))} brands={brands} />
       <main className="md:pl-64">
