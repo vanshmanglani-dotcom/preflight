@@ -5,14 +5,14 @@ import { db, schema } from "@/db";
 import type { Facts, Persona, PersonaResult } from "@/db/schema";
 import { generatePersonas } from "@/lib/ai/personas";
 import { extractFacts } from "@/lib/ai/facts";
-import { simulateViewer } from "@/lib/ai/viewer";
+import { simulateViewers } from "@/lib/ai/viewer";
 import { isFresh, uploadCreative, type GeminiFile } from "@/lib/ai/files";
 import { GEMINI_MODEL } from "@/lib/ai/gemini";
 import { resolveAudience } from "@/lib/audiences";
 import { retentionCurve, type Goal } from "@/lib/scoring";
 import { scoreRubric } from "@/lib/rubric";
 import { mergeFacts, rankWithTies, summarize } from "@/lib/aggregate";
-import { BLEND_VIEWERS, FACT_PASSES, METHOD_VERSION, PANEL_SIZE, RUBRIC_VERSION, RUNS } from "@/lib/method";
+import { BLEND_VIEWERS, FACT_PASSES, METHOD_VERSION, PANEL_SIZE, RUBRIC_VERSION, RUNS, VIEWERS_PER_CALL } from "@/lib/method";
 import { completeJob, deleteJobsForTest, enqueue, failJob, testProgress, type Job } from "@/lib/queue";
 
 const { tests, creatives, predictions, brands, panels, jobs } = schema;
@@ -99,10 +99,12 @@ async function handle(job: Job): Promise<unknown> {
     if (Number(job.payload.pass) === 0) {
       const duration = c.mediaType === "video" ? facts.durationSec : 0;
       const personas = (test.personas ?? []).slice(0, PANEL_SIZE);
+      const groups: string[][] = [];
+      for (let i = 0; i < personas.length; i += VIEWERS_PER_CALL) groups.push(personas.slice(i, i + VIEWERS_PER_CALL).map((p) => p.id));
       await enqueue([
         ...Array.from({ length: FACT_PASSES - 1 }, (_, i) => ({ testId: test.id, creativeId: c.id, kind: "facts", payload: { pass: i + 1 } })),
-        ...Array.from({ length: RUNS }, (_, run) => personas.map((p) => ({
-          testId: test.id, creativeId: c.id, kind: "viewer", payload: { personaId: p.id, run, durationSec: duration },
+        ...Array.from({ length: RUNS }, (_, run) => groups.map((personaIds) => ({
+          testId: test.id, creativeId: c.id, kind: "viewer", payload: { personaIds, run, durationSec: duration },
         }))).flat(),
       ]);
     }
@@ -110,10 +112,12 @@ async function handle(job: Job): Promise<unknown> {
   }
 
   if (job.kind === "viewer") {
-    const persona = (test.personas ?? []).find((p: Persona) => p.id === job.payload.personaId);
-    if (!persona) throw new Error("Viewer not in panel");
-    const r = await simulateViewer(file, persona, { goal, brand: brand.name, durationSec: Number(job.payload.durationSec) || 0 });
-    return { ...r, run: Number(job.payload.run) || 0 } satisfies PersonaResult;
+    const ids = Array.isArray(job.payload.personaIds) ? (job.payload.personaIds as string[]) : [String(job.payload.personaId)];
+    const group = (test.personas ?? []).filter((p: Persona) => ids.includes(p.id));
+    if (!group.length) throw new Error("Viewers not in panel");
+    const run = Number(job.payload.run) || 0;
+    const rs = await simulateViewers(file, group, { goal, brand: brand.name, durationSec: Number(job.payload.durationSec) || 0 });
+    return rs.map((r) => ({ ...r, run }) satisfies PersonaResult);
   }
 
   throw new Error(`Unknown job kind ${job.kind}`);
@@ -157,7 +161,8 @@ async function finalize(testId: string) {
   const scored = items.flatMap((c) => {
     const mine = all.filter((j) => j.creativeId === c.id && j.status === "done");
     const factPasses = mine.filter((j) => j.kind === "facts").map((j) => j.result as Facts);
-    const results = mine.filter((j) => j.kind === "viewer").map((j) => j.result as PersonaResult);
+    // A viewer job's result is a list (batched) or, for older runs, a single viewer
+    const results = mine.filter((j) => j.kind === "viewer").flatMap((j) => (Array.isArray(j.result) ? j.result : [j.result]) as PersonaResult[]);
     if (!factPasses.length || results.length < Math.max(2, Math.ceil(panelSize * RUNS * 0.25))) return [];
     const facts = mergeFacts(factPasses);
     const duration = c.mediaType === "video" ? facts.durationSec : 0;
@@ -215,7 +220,7 @@ export async function progressFor(testId: string) {
   const p = await testProgress(testId);
   const [t] = await db.select({ personas: tests.personas, panelId: tests.panelId }).from(tests).where(eq(tests.id, testId));
   const n = (await db.select({ id: creatives.id }).from(creatives).where(eq(creatives.testId, testId))).length;
-  const viewers = (t?.personas?.length || PANEL_SIZE) * RUNS;
+  const viewers = Math.ceil((t?.personas?.length || PANEL_SIZE) / VIEWERS_PER_CALL) * RUNS;
   const expected = n * (1 + FACT_PASSES + viewers) + (p.total && !t?.panelId ? 1 : 0);
   return { total: Math.max(p.total, expected), done: p.done, failed: p.failed };
 }
