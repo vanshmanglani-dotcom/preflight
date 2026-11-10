@@ -56,3 +56,9 @@ drizzle/            generated SQL migrations
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (Google Cloud → APIs & Services → Credentials → OAuth client, type "Web application").
 Authorized redirect URI: `https://<your-domain>/api/auth/google/callback`. Set `APP_URL` if the app runs behind a different domain.
 The "Continue with Google" button only appears once both variables are set. A verified Google email that matches an existing account is linked to it.
+
+## Community library and admin
+- Users submit ads at `/app/library/submit` (Ad Library link and/or an uploaded file). Nothing appears on the board until an admin approves it.
+- Admin area: `/app/admin` (overview, library review, users, tests). Everyone else gets a 404.
+- Admins: set `ADMIN_EMAILS` (comma-separated) in Vercel for the first admin; they can promote others from the Users tab.
+- Limits: 10 submissions per user per day, 25 pending per user, files up to 100 MB, duplicate Ad Library links rejected.
