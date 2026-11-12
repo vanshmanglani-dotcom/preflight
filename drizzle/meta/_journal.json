@@ -43,6 +43,13 @@
       "when": 1794300000000,
       "tag": "0005_library_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794500000000,
+      "tag": "0006_judgements",
+      "breakpoints": true
     }
   ]
 }
