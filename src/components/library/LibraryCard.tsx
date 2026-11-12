@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { Card, Pill } from "@/components/ui";
 
@@ -11,7 +12,10 @@ export type LibraryItem = {
   mediaType: string | null;
   days: number | null;
   stillActive: boolean | null;
+  judgement?: { id: string; overall: number | null; verdict: string | null } | null;
 };
+
+const VERDICT_TONE = { "Scale it": "good", "Worth testing": "accent", "Needs work": "warn", "Kill it": "bad" } as const;
 
 /** One ad on the community board. */
 export function LibraryCard({ ad, footer }: { ad: LibraryItem; footer?: React.ReactNode }) {
@@ -51,6 +55,15 @@ export function LibraryCard({ ad, footer }: { ad: LibraryItem; footer?: React.Re
             </Pill>
           )}
         </div>
+        {ad.judgement?.overall != null && (
+          <Link href={`/app/judge/${ad.judgement.id}`} className="flex items-center justify-between rounded-lg bg-surface-2 px-3 py-2 text-sm hover:bg-surface-3">
+            <span className="text-muted">Preflight judge</span>
+            <span className="flex items-center gap-2">
+              <span className="font-semibold tabular-nums">{ad.judgement.overall}</span>
+              <Pill tone={VERDICT_TONE[ad.judgement.verdict as keyof typeof VERDICT_TONE] ?? "neutral"}>{ad.judgement.verdict}</Pill>
+            </span>
+          </Link>
+        )}
         <p className="text-sm leading-relaxed text-fg/85">{ad.why}</p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-1">
           {ad.adLibraryUrl ? (
