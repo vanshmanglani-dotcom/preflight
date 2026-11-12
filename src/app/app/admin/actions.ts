@@ -9,9 +9,29 @@ import { assertAdmin } from "@/lib/auth";
 import { startTest } from "@/lib/pipeline";
 import { kickWorkers } from "@/lib/queue";
 import { isAllowedMediaUrl, rehostRemoteMedia } from "@/lib/remoteMedia";
+import { kickJudgeWorkers, queueLibraryJudgements } from "@/lib/judge";
 
 const { libraryAds, users, sessions, tests, adminEvents } = schema;
 const isUuid = (s: string) => /^[0-9a-f-]{36}$/i.test(s);
+
+async function originFromHeaders() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  return host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : null;
+}
+
+/** Queue judge runs for these library ads (or all unjudged ones) and wake a worker. Never throws. */
+async function judgeLibrary(ids?: string[]) {
+  try {
+    const n = await queueLibraryJudgements(ids);
+    const origin = n ? await originFromHeaders() : null;
+    if (origin) await kickJudgeWorkers(origin, Math.min(3, n));
+    return n;
+  } catch (e) {
+    console.error("[admin] queue judgements failed", e);
+    return 0;
+  }
+}
 
 async function log(adminId: string, action: string, targetType: string, targetId: string, detail?: Record<string, unknown>) {
   await db.insert(adminEvents).values({ adminId, action, targetType, targetId, detail });
@@ -31,6 +51,7 @@ export async function approveAd(id: string): Promise<ActionResult> {
     .where(and(eq(libraryAds.id, id), ne(libraryAds.status, "approved"))).returning({ id: libraryAds.id });
   if (!row) return fail("Already approved, or it no longer exists.");
   await log(admin.user.id, "library.approve", "library_ad", id);
+  await judgeLibrary([id]);
   revalidatePath("/app/admin/library");
   revalidatePath("/app/library");
   return { ok: true };
@@ -141,7 +162,17 @@ export async function attachMediaFromUrl(id: string, url?: string): Promise<Acti
   }).where(eq(libraryAds.id, id)).returning({ id: libraryAds.id });
   if (!row) return fail("That ad no longer exists.");
   await log(admin.user.id, "library.attach_media", "library_ad", id);
+  await judgeLibrary([id]);
   revalidatePath("/app/admin/library");
   revalidatePath("/app/library");
   return { ok: true };
+}
+
+/** Judge every approved library ad that has a video or image but no rating yet. */
+export async function judgeAllLibrary(): Promise<ActionResult> {
+  const admin = await assertAdmin();
+  const n = await judgeLibrary();
+  await log(admin.user.id, "library.judge_all", "library_ad", "*", { queued: n });
+  revalidatePath("/app/admin/library");
+  return n ? { ok: true } : fail("Every library ad with a video or image is already rated.");
 }
