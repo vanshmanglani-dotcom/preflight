@@ -62,3 +62,9 @@ The "Continue with Google" button only appears once both variables are set. A ve
 - Admin area: `/app/admin` (overview, library review, users, tests). Everyone else gets a 404.
 - Admins: set `ADMIN_EMAILS` (comma-separated) in Vercel for the first admin; they can promote others from the Users tab.
 - Limits: 10 submissions per user per day, 25 pending per user, files up to 100 MB, duplicate Ad Library links rejected.
+
+## Chrome extension and judge
+- Source in `extension/`; the downloadable copy is `public/preflight-extension.zip` (rebuild the zip after changing the source).
+- Click the icon on an ad (Meta Ad Library, Facebook, Instagram): it sends the ad to `POST /api/judge`, polls `GET /api/judge/:id`, and links to the full report at `/app/judge/:id`.
+- The judge (`src/lib/ai/judge.ts`) writes its gut reaction and emotions before it scores. Library ads are judged automatically on approval; admins can rate all approved ads from Library review.
+- Limits: 30 judgements per user per hour; the same ad is reused for 7 days.
