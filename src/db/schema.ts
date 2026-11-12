@@ -234,6 +234,51 @@ export const libraryAds = pgTable("library_ads", {
   index("library_adlib").on(t.adLibraryId),
 ]);
 
+/** The judge's emotion-first read of one ad. */
+export type Judgement = {
+  firstImpression: { innerVoice: string; stopsScrolling: boolean; atSecond: number };
+  emotions: { emotion: string; intensity: number; atSec: number | null; trigger: string }[];
+  feltOverall: string;
+  scores: { hook: number; clarity: number; emotionalPull: number; desire: number; trust: number; brandRecall: number; callToAction: number };
+  overall: number;
+  verdict: "Scale it" | "Worth testing" | "Needs work" | "Kill it";
+  oneLiner: string;
+  strengths: string[];
+  fixes: { atSec: number | null; problem: string; fix: string }[];
+  bestFor: string;
+  durationSec: number;
+};
+
+/**
+ * One judged ad, from the Chrome extension or the community library.
+ * status: queued | running | ready | failed
+ */
+export const judgements = pgTable("judgements", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  libraryAdId: uuid("library_ad_id").references(() => libraryAds.id, { onDelete: "cascade" }),
+  source: text("source").notNull(), // extension | library
+  pageUrl: text("page_url"),
+  adLibraryId: text("ad_library_id"),
+  brand: text("brand"),
+  mediaUrl: text("media_url").notNull(),
+  mediaType: text("media_type").notNull(), // video | image
+  mimeType: text("mime_type").notNull(),
+  status: text("status").default("queued").notNull(),
+  attempts: integer("attempts").default(0).notNull(),
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  error: text("error"),
+  overall: integer("overall"),
+  verdict: text("verdict"),
+  result: jsonb("result").$type<Judgement>(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+}, (t) => [
+  index("judgements_claim").on(t.status, t.createdAt),
+  index("judgements_user").on(t.userId, t.createdAt),
+  index("judgements_library").on(t.libraryAdId, t.status),
+]);
+
 /** What admins did, for accountability. */
 export const adminEvents = pgTable("admin_events", {
   id: uuid("id").primaryKey().defaultRandom(),
