@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Preflight: judge any ad",
+  "short_name": "Preflight",
+  "version": "0.1.0",
+  "description": "Click on any ad in Meta's Ad Library, Facebook or Instagram. Preflight reacts like a real viewer, then scores it.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Judge this ad with Preflight",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://preflight-two-tawny.vercel.app/*"]
+}
