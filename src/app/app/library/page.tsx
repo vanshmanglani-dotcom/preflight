@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { requireViewer } from "@/lib/auth";
 import { CATEGORIES, daysRunning, listApproved, listMine } from "@/lib/library";
+import { judgementsForLibrary } from "@/lib/judge";
 import { ButtonLink, Card, Pill, cx } from "@/components/ui";
 import { LibraryCard } from "@/components/library/LibraryCard";
 
@@ -10,12 +11,14 @@ export const metadata = { title: "Library · Preflight" };
 
 const STATUS = { pending: ["warn", "Waiting for review"], approved: ["good", "Approved"], rejected: ["bad", "Not approved"] } as const;
 
-export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; tab?: string; sent?: string; attached?: string }> }) {
+export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; tab?: string; sent?: string; attached?: string; sort?: string }> }) {
   const viewer = await requireViewer();
   const sp = await searchParams;
   const category = (CATEGORIES as readonly string[]).includes(sp.category ?? "") ? sp.category : undefined;
   const mine = sp.tab === "mine";
   const [ads, my] = await Promise.all([listApproved({ category, q: sp.q }), listMine(viewer.user.id)]);
+  const scores = await judgementsForLibrary(ads.map((a) => a.id));
+  const sorted = sp.sort === "score" ? [...ads].sort((a, b) => (scores.get(b.id)?.overall ?? -1) - (scores.get(a.id)?.overall ?? -1)) : ads;
   const qs = (p: Record<string, string | undefined>) => {
     const u = new URLSearchParams(Object.entries({ category, q: sp.q, ...p }).filter(([, v]) => v) as [string, string][]);
     return `/app/library${u.size ? `?${u}` : ""}`;
@@ -74,6 +77,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
               <option value="">All categories</option>
               {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
+            <select name="sort" defaultValue={sp.sort ?? ""} className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-sm">
+              <option value="">Newest</option>
+              <option value="score">Highest judge score</option>
+            </select>
             <button className="h-9 rounded-lg border border-line-strong px-3 text-sm text-muted hover:text-fg">Filter</button>
           </form>
           {ads.length === 0 ? (
@@ -83,8 +90,8 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             </Card>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {ads.map((a) => (
-                <LibraryCard key={a.id} ad={{ ...a, days: daysRunning(a.startedOn) }} />
+              {sorted.map((a) => (
+                <LibraryCard key={a.id} ad={{ ...a, days: daysRunning(a.startedOn), judgement: scores.get(a.id) ?? null }} />
               ))}
             </div>
           )}
