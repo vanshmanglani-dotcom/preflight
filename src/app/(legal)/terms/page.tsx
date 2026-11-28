@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/site";
 
-export const metadata = { title: "Terms of Service · Preflight" };
+export const metadata = { title: "Terms" };
 
 export default function TermsPage() {
   const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
