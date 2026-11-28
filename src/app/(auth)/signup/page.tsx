@@ -3,7 +3,7 @@ import { AuthForm } from "@/components/AuthForm";
 import { getViewer } from "@/lib/auth";
 import { signUp } from "../actions";
 
-export const metadata = { title: "Create your workspace · Preflight" };
+export const metadata = { title: "Sign up" };
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
