@@ -7,7 +7,7 @@ import { ButtonLink, Card, Pill, cx } from "@/components/ui";
 import { LibraryCard } from "@/components/library/LibraryCard";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Library · Preflight" };
+export const metadata = { title: "Library" };
 
 const STATUS = { pending: ["warn", "Waiting for review"], approved: ["good", "Approved"], rejected: ["bad", "Not approved"] } as const;
 
