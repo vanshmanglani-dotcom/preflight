@@ -6,7 +6,7 @@ import { requireViewer } from "@/lib/auth";
 import { Card, Pill } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Judge · Preflight" };
+export const metadata = { title: "Judge" };
 
 const TONE = { "Scale it": "good", "Worth testing": "accent", "Needs work": "warn", "Kill it": "bad" } as const;
 const STEPS = [
