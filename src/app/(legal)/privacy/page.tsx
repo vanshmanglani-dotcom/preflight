@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/site";
 
-export const metadata = { title: "Privacy Policy · Preflight" };
+export const metadata = { title: "Privacy" };
 
 export default function PrivacyPage() {
   const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
