@@ -2,7 +2,7 @@ import { requireViewer } from "@/lib/auth";
 import { Bookmarklet } from "@/components/library/Bookmarklet";
 import { Card } from "@/components/ui";
 
-export const metadata = { title: "Save from Ad Library · Preflight" };
+export const metadata = { title: "Save ad" };
 
 const STEPS = [
   ["Add the button", "Drag the green button below onto your browser's bookmarks bar. On Chrome, press ⌘+Shift+B (Ctrl+Shift+B on Windows) if the bar is hidden."],
