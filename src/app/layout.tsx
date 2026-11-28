@@ -6,7 +6,8 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Preflight · Know which ad wins before you spend",
+  title: "Preflight",
+  openGraph: { title: "Preflight · Know which ad wins before you spend" },
   description: "Preflight simulates your audience watching every creative, second by second, and predicts the winner before you put money behind it.",
 };
 
