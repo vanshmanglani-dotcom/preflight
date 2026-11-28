@@ -7,7 +7,7 @@ import { Card, Pill, ScoreRing, cx } from "@/components/ui";
 import { JudgeLive } from "@/components/judge/JudgeLive";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Ad judgement · Preflight" };
+export const metadata = { title: "Judgement" };
 
 const VERDICT_TONE = { "Scale it": "good", "Worth testing": "accent", "Needs work": "warn", "Kill it": "bad" } as const;
 const NEGATIVE = new Set(["confusion", "boredom", "irritation", "skepticism", "anxiety", "cringe"]);
