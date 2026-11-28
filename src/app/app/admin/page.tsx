@@ -7,7 +7,7 @@ import { Card, StatTile } from "@/components/ui";
 import { markTestFailed, retryTest } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Admin · Preflight" };
+export const metadata = { title: "Admin" };
 
 const when = (d: Date) => d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 
