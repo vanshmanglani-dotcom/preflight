@@ -4,7 +4,7 @@ import { CATEGORIES, parseAdLibraryUrl } from "@/lib/library";
 import { isAllowedMediaUrl } from "@/lib/remoteMedia";
 import { SubmitAdForm } from "@/components/library/SubmitAdForm";
 
-export const metadata = { title: "Submit an ad · Preflight" };
+export const metadata = { title: "Submit ad" };
 
 /** "Started running on 12 Oct 2025" / "Oct 12, 2025" → "2025-10-12" (or "" if it can't be read). */
 function toIsoDate(raw?: string) {
